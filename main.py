@@ -40,6 +40,22 @@ def validate(line: str) -> None:
         raise ValueError(
             f"line is {len(line)} characters, over the {MAX_CHARS} limit"
         )
+    # Invisible characters would pass the gate while hiding in the
+    # judged text (a zero-width space is not a visible character, so
+    # the line would look shorter than it is). Reject them, and any
+    # control character, outright.
+    invisible = (
+        "\u200b"  # zero-width space
+        "\u200c"  # zero-width non-joiner
+        "\u200d"  # zero-width joiner
+        "\ufeff"  # byte order mark
+        "\u00ad"  # soft hyphen
+        "\u2060"  # word joiner
+    )
+    if any(ch in line for ch in invisible):
+        raise ValueError("line must not contain invisible characters")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in line):
+        raise ValueError("line must not contain control characters")
 
 
 def main() -> int:
